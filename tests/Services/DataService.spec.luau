@@ -71,6 +71,15 @@ describe("DataService", function()
 		expect(h.service:isLoaded(player)).toBe(false)
 		expect(#h.kicks).toBe(1)
 		expect(h.kicks[1].message).toBe(Config.Data.LoadFailedMessage)
+
+		-- Each failure is logged, so a blocked DataStore is visible in Output.
+		local failureLogs = 0
+		for _, message in ipairs(h.logs) do
+			if string.find(message, "load attempt", 1, true) ~= nil then
+				failureLogs += 1
+			end
+		end
+		expect(failureLogs).toBe(Config.Data.LoadAttempts)
 	end)
 
 	it("does not kick a player who leaves during load", function()

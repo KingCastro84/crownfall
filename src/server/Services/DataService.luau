@@ -144,6 +144,18 @@ function DataService._loadPlayer(self: Service, player: any)
 		if player.Parent ~= deps.Players then
 			break
 		end
+		-- Say so on every failure. A silent retry loop is indistinguishable from a
+		-- hang, and a DataStore auth error (HTTP 401 / code 9002) only shows up
+		-- here as a repeated attempt count.
+		deps.Log(
+			string.format(
+				"[DataService] load attempt %d/%d failed for %s (%d)",
+				attempt,
+				attempts,
+				tostring(player.Name),
+				player.UserId
+			)
+		)
 		if attempt < attempts then
 			deps.Wait(deps.Config.Data.LoadRetryDelaySeconds * attempt)
 		end
