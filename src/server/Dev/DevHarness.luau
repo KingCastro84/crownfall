@@ -64,7 +64,7 @@ function DevHarness.start(deps: Dependencies)
 				return
 			end
 
-			local added, addErr = deps.PlayerData.addCreature(data, newCreature, deps.Now())
+			local added, addErr = deps.DataService:addCreature(player, newCreature)
 			if not added then
 				deps.Log(string.format("[DevHarness] could not add the creature: %s", tostring(addErr)))
 				return

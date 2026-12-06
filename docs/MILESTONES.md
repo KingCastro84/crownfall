@@ -6,7 +6,7 @@ passes.
 | # | Milestone | Status | Checkpoint |
 | --- | --- | --- | --- |
 | 0 | Project setup | Done | Rojo builds, hello prints on both realms, commit made |
-| 1 | Data foundation | Code complete; checkpoint pending | Placeholder creature saves, reloads after rejoin, keeps its Chronicle; failure cases tested |
+| 1 | Data foundation | Done | Placeholder creature saves, reloads after rejoin, keeps its Chronicle; failure cases tested |
 | 2 | Gray-box map and Sanctuary | Not started | Walk the full route in roughly the planned times |
 | 3 | Feed loop prototype | Not started | 10 minutes is fun with no hunters |
 | 4 | Hunter AI and starter weapon | Not started | Fighting one hunter feels responsive on PC and phone |
@@ -39,31 +39,41 @@ passes.
 
 ## Milestone 1 status
 
-The code and automated coverage are complete:
+Done. Evidence:
 
-- `.\scripts\test.ps1` passes 83 tests, including the service failure cases.
+- `.\scripts\test.ps1` passes 87 tests, including every service failure case.
 - `.\scripts\build.ps1` builds the place with no Rojo errors.
-- A Studio playtest printed `[Crownfall] Hello from server` and
+- Studio playtests printed `[Crownfall] Hello from server` and
   `[Crownfall] Hello from client`, and every module loaded.
+- The rejoin checkpoint passed. Two consecutive Play sessions produced:
 
-The rejoin checkpoint is the only item outstanding. The connected Studio session
-reports `User is not authenticated` (HTTP 401) for DataStore reads and writes, so
-ProfileStore cannot create or reload a profile in this environment. That is an
-authentication / API-access problem, not a code failure. To finish the checkpoint:
+  | | session 1 | session 2 |
+  | --- | --- | --- |
+  | creature | `629959eb-6e4f-4cdc-b13b-d6e7a584a119` | same id |
+  | chronicle | 2 | 3 |
 
-1. Confirm Studio is signed in with the account that owns the dev place.
-   `StudioService:GetUserId()` returned `12108599522` in the session that hit the 401,
-   so the login itself is present.
-2. Open the dev place (the place published from this project).
-3. `Game Settings` → `Security` → enable **Enable Studio Access to API Services**.
-4. If that setting is already on, sign out and back in to Studio to refresh the
-   session token, then reopen the place. A stale token produces the same 401.
-5. Publish the place if the setting changed.
-6. Press Play, wait for `[DevHarness] creature=...`, then Stop.
-7. Press Play again. The same creature id must appear, and `chronicle` must be one
-   higher.
+  ProfileStore logged `Roblox API services available - data will be saved`, the same
+  creature came back after the stop, and the Chronicle grew by exactly one session
+  event. That proves the profile loaded, the creature survived, and the Chronicle is
+  append-only across sessions.
 
-Do not mark Milestone 1 Done or start Milestone 2 until that rejoin passes.
+### Two things this checkpoint caught
+
+1. `ChronicleService.log` rejected the creature the dev harness had just created,
+   because `DataService` only indexed creatures at load time. Creatures added at
+   runtime were invisible until the next rejoin. `DataService:addCreature` is now the
+   sanctioned write path: it validates, adds, and indexes in one step.
+2. A failed profile load logged nothing, so a DataStore auth failure looked like a
+   hang. Every failed attempt now logs.
+
+### Open setup item: which place is the dev place
+
+The checkpoint ran in universe `10781926059` / place `83620119236985`, not the
+originally documented dev place (`10781822187` / `92863695101825`). Saving the
+recovered place file created a second place, and only the new one had **Enable Studio
+Access to API Services** on. The code is identical because Rojo syncs the same source
+into whichever place is open, so the checkpoint result stands, but the project should
+settle on one dev place before Milestone 2 and archive the other.
 
 Milestone 0 was verified in a Studio playtest. Its commit is local only because this
 repository has no git remote configured.

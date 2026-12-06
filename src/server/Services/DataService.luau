@@ -50,6 +50,7 @@ export type Service = {
 	getProfile: (self: Service, player: any) -> any?,
 	getData: (self: Service, player: any) -> any?,
 	isLoaded: (self: Service, player: any) -> boolean,
+	addCreature: (self: Service, player: any, creature: any) -> (boolean, string?),
 	findCreature: (self: Service, creatureId: string) -> CreatureEntry?,
 	onProfileLoaded: (self: Service, callback: (player: any, data: any) -> ()) -> (),
 	_loadPlayer: (self: Service, player: any) -> (),
@@ -348,6 +349,42 @@ end
 
 function DataService.isLoaded(self: Service, player: any): boolean
 	return self._profiles[player] ~= nil
+end
+
+-- The only sanctioned way to give a loaded player a new creature. Writing
+-- straight to profile.Data would leave the creature invisible to findCreature,
+-- and therefore to ChronicleService, until the next rejoin.
+function DataService.addCreature(self: Service, player: any, creature: any): (boolean, string?)
+	local deps = self._deps
+	local profile = self._profiles[player]
+	if profile == nil then
+		return false, "player is not loaded"
+	end
+
+	local limits = {
+		maxHunger = deps.Config.Creature.MaxHunger,
+		maxGrowth = deps.Config.Creature.MaxGrowth,
+		maxInjuries = deps.Config.Creature.MaxInjuries,
+	}
+	local creatureOk, creatureErr = deps.CreatureData.validate(creature, limits)
+	if not creatureOk then
+		return false, tostring(creatureErr)
+	end
+	if creature.ownerUserId ~= player.UserId then
+		return false, "creature owner does not match player"
+	end
+
+	local added, addErr = deps.PlayerData.addCreature(profile.Data, creature, deps.Now())
+	if not added then
+		return false, tostring(addErr)
+	end
+
+	self._creatures[creature.id] = {
+		player = player,
+		profile = profile,
+		creature = creature,
+	}
+	return true, nil
 end
 
 function DataService.findCreature(self: Service, creatureId: string): CreatureEntry?

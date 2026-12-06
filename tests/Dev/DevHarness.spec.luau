@@ -27,6 +27,7 @@ local function makeHarness(options)
 	local chronicleLogs = {}
 	local messages = {}
 	local saves = 0
+	local lastData = nil
 
 	local dataService = {
 		onProfileLoaded = function(_, callback)
@@ -35,6 +36,12 @@ local function makeHarness(options)
 		save = function(_, _player)
 			saves += 1
 			return true
+		end,
+		addCreature = function(_, _player, creature)
+			if lastData == nil then
+				return false, "player is not loaded"
+			end
+			return PlayerData.addCreature(lastData, creature, 1000)
 		end,
 	}
 
@@ -75,6 +82,7 @@ local function makeHarness(options)
 		chronicleLogs = chronicleLogs,
 		messages = messages,
 		fire = function(player, data)
+			lastData = data
 			for _, callback in ipairs(callbacks) do
 				callback(player, data)
 			end

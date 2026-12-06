@@ -2,6 +2,7 @@ local Harness = require("../support/Harness")
 local ServiceHarness = require("../support/ServiceHarness")
 
 local Config = require("../../src/shared/Config")
+local CreatureData = require("../../src/shared/Domain/CreatureData")
 local Inventory = require("../../src/shared/Domain/Inventory")
 
 local describe, it, expect = Harness.describe, Harness.it, Harness.expect
@@ -291,5 +292,92 @@ describe("DataService", function()
 		expect(h.service:isLoaded(player)).toBe(true)
 		expect(#h.kicks).toBe(0)
 		expect(table.concat(h.logs, "\n")).toContain("loaded callback failed")
+	end)
+
+	it("adds a creature and indexes it immediately", function()
+		local h = ServiceHarness.new()
+		h.service:start()
+
+		local player = h.players:addPlayer(1, "Alice")
+		local ok, creature = CreatureData.new({
+			id = "new-creature",
+			ownerUserId = 1,
+			name = "Ash",
+			personality = "Loyal",
+			now = 1000,
+			foodPreference = Config.Creature.FoodPreferenceByPersonality.Loyal,
+		})
+		expect(ok).toBe(true)
+
+		local added, err = h.service:addCreature(player, creature)
+
+		expect(added).toBe(true)
+		expect(err).toBeNil()
+		expect(h.service:getData(player).creatures["new-creature"] ~= nil).toBe(true)
+		local entry = h.service:findCreature("new-creature")
+		expect(entry ~= nil).toBe(true)
+		expect(entry.player).toBe(player)
+		expect(entry.creature).toBe(creature)
+	end)
+
+	it("rejects a creature for a player who is not loaded", function()
+		local h = ServiceHarness.new()
+		local player = h.players:addPlayer(1, "Alice")
+		local _, creature = CreatureData.new({
+			id = "new-creature",
+			ownerUserId = 1,
+			name = "Ash",
+			personality = "Loyal",
+			now = 1000,
+			foodPreference = Config.Creature.FoodPreferenceByPersonality.Loyal,
+		})
+
+		local added, err = h.service:addCreature(player, creature)
+
+		expect(added).toBe(false)
+		expect(err).toBe("player is not loaded")
+	end)
+
+	it("rejects a creature owned by another player", function()
+		local h = ServiceHarness.new()
+		h.service:start()
+
+		local player = h.players:addPlayer(1, "Alice")
+		local _, creature = CreatureData.new({
+			id = "new-creature",
+			ownerUserId = 999,
+			name = "Ash",
+			personality = "Loyal",
+			now = 1000,
+			foodPreference = Config.Creature.FoodPreferenceByPersonality.Loyal,
+		})
+
+		local added, err = h.service:addCreature(player, creature)
+
+		expect(added).toBe(false)
+		expect(err).toBe("creature owner does not match player")
+		expect(h.service:findCreature("new-creature")).toBeNil()
+	end)
+
+	it("rejects a duplicate creature id", function()
+		local h = ServiceHarness.new()
+		h.store.existing["1"] = ServiceHarness.newProfile(1, "creature-1")
+		h.service:start()
+
+		local player = h.players:addPlayer(1, "Alice")
+		local _, duplicate = CreatureData.new({
+			id = "creature-1",
+			ownerUserId = 1,
+			name = "Impostor",
+			personality = "Loyal",
+			now = 1000,
+			foodPreference = Config.Creature.FoodPreferenceByPersonality.Loyal,
+		})
+
+		local added, err = h.service:addCreature(player, duplicate)
+
+		expect(added).toBe(false)
+		expect(err).toBe("creature id already exists")
+		expect(h.service:findCreature("creature-1").creature.name).toBe("Ash")
 	end)
 end)
