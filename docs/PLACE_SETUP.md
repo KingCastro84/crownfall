@@ -8,7 +8,8 @@ committed.
 
 - Roblox Studio installed and signed in.
 - [Rokit](https://github.com/rojo-rbx/rokit) installed. The repo's `rokit.toml`
-  pins Rojo 7.7.1 and Lune 0.11.2. If the tools are missing, run:
+  pins Rojo 7.7.1, Lune 0.11.2, and the Luau CLI 0.749.0. If the tools are missing,
+  run:
 
   ```powershell
   rokit install
@@ -98,6 +99,16 @@ ProfileStore writes to a real DataStore.
 
 The harness is Studio-only and gated by `Config.Debug.DevHarness`. It must never run
 in the live place.
+
+### If DataStores return HTTP 401
+
+`User is not authenticated`, `HTTP 401`, or error code `9002` from `SetAsync` /
+`GetAsync` means the Studio session itself is not authenticated, or Studio API access
+is off. A published place is not enough. Sign in to Studio, reopen the dev place, and
+confirm **Enable Studio Access to API Services** is on. Re-publish after changing the
+setting if Studio asks you to. When this fails, the dev harness never receives a
+loaded profile, so it stays in ProfileStore's retry loop instead of creating a
+creature.
 
 Automated tests cover the failure cases (leave during load, duplicate join, corrupt
 schema, session loss) without needing Studio. Run:

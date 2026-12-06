@@ -6,7 +6,7 @@ passes.
 | # | Milestone | Status | Checkpoint |
 | --- | --- | --- | --- |
 | 0 | Project setup | Done | Rojo builds, hello prints on both realms, commit made |
-| 1 | Data foundation | In progress | Placeholder creature saves, reloads after rejoin, keeps its Chronicle; failure cases tested |
+| 1 | Data foundation | Code complete; checkpoint pending | Placeholder creature saves, reloads after rejoin, keeps its Chronicle; failure cases tested |
 | 2 | Gray-box map and Sanctuary | Not started | Walk the full route in roughly the planned times |
 | 3 | Feed loop prototype | Not started | 10 minutes is fun with no hunters |
 | 4 | Hunter AI and starter weapon | Not started | Fighting one hunter feels responsive on PC and phone |
@@ -36,3 +36,29 @@ passes.
 - Server-only authority
 - Tests for save/load, duplicate join, leave during load, corrupt data, session loss,
   and Chronicle persistence
+
+## Milestone 1 status
+
+The code and automated coverage are complete:
+
+- `.\scripts\test.ps1` passes 81 tests, including the service failure cases.
+- `.\scripts\build.ps1` builds the place with no Rojo errors.
+- A Studio playtest printed `[Crownfall] Hello from server` and
+  `[Crownfall] Hello from client`, and every module loaded.
+
+The rejoin checkpoint is the only item outstanding. The connected Studio session
+reports `User is not authenticated` (HTTP 401) for DataStore reads and writes, so
+ProfileStore cannot create or reload a profile in this environment. That is an
+authentication / API-access problem, not a code failure. To finish the checkpoint:
+
+1. Sign in to Studio with the account that owns the dev place.
+2. Open the dev place (the place published from this project).
+3. `Game Settings` → `Security` → enable **Enable Studio Access to API Services**.
+4. Press Play, wait for `[DevHarness] creature=...`, then Stop.
+5. Press Play again. The same creature id must appear, and `chronicle` must be one
+   higher.
+
+Do not mark Milestone 1 Done or start Milestone 2 until that rejoin passes.
+
+Milestone 0 was verified in a Studio playtest. Its commit is local only because this
+repository has no git remote configured.
