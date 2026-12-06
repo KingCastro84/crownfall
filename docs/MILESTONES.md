@@ -41,7 +41,7 @@ passes.
 
 The code and automated coverage are complete:
 
-- `.\scripts\test.ps1` passes 81 tests, including the service failure cases.
+- `.\scripts\test.ps1` passes 83 tests, including the service failure cases.
 - `.\scripts\build.ps1` builds the place with no Rojo errors.
 - A Studio playtest printed `[Crownfall] Hello from server` and
   `[Crownfall] Hello from client`, and every module loaded.

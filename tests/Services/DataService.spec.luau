@@ -151,6 +151,46 @@ describe("DataService", function()
 		expect(profile.savedData.foodInventory).toBe("not a list")
 	end)
 
+	it("preserves and kicks on a corrupt creature", function()
+		local h = ServiceHarness.new()
+		local corrupt = ServiceHarness.newProfile(1, "creature-1")
+		corrupt.creatures["creature-1"].injuries = {
+			{ id = "A", at = 1 },
+			{ id = "B", at = 2 },
+			{ id = "C", at = 3 },
+		}
+		h.store.existing["1"] = corrupt
+		h.service:start()
+
+		local player = h.players:addPlayer(1, "Alice")
+
+		expect(h.service:isLoaded(player)).toBe(false)
+		expect(h.kicks[1].message).toBe(Config.Data.CorruptDataMessage)
+
+		local profile = h.store:lastProfile()
+		expect(#profile.savedData.creatures["creature-1"].injuries).toBe(3)
+	end)
+
+	it("preserves and kicks on a corrupt chronicle", function()
+		local h = ServiceHarness.new()
+		local corrupt = ServiceHarness.newProfile(1, "creature-1")
+		corrupt.creatures["creature-1"].chronicle = {
+			{ id = 2, type = "Later", at = 1 },
+			{ id = 1, type = "Earlier", at = 2 },
+		}
+		corrupt.creatures["creature-1"].nextChronicleId = 3
+		h.store.existing["1"] = corrupt
+		h.service:start()
+
+		local player = h.players:addPlayer(1, "Alice")
+
+		expect(h.service:isLoaded(player)).toBe(false)
+		expect(h.kicks[1].message).toBe(Config.Data.CorruptDataMessage)
+
+		local profile = h.store:lastProfile()
+		expect(#profile.savedData.creatures["creature-1"].chronicle).toBe(2)
+	end)
+
 	it("kicks on an owner mismatch", function()
 		local h = ServiceHarness.new()
 		h.store.existing["1"] = ServiceHarness.newProfile(999, nil)
