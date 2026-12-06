@@ -103,10 +103,15 @@ in the live place.
 ### If DataStores return HTTP 401
 
 `User is not authenticated`, `HTTP 401`, or error code `9002` from `SetAsync` /
-`GetAsync` means the Studio session itself is not authenticated, or Studio API access
-is off. A published place is not enough. Sign in to Studio, reopen the dev place, and
-confirm **Enable Studio Access to API Services** is on. Re-publish after changing the
-setting if Studio asks you to. When this fails, the dev harness never receives a
+`GetAsync` means the DataStore API rejected the Studio session, or Studio API access
+is off. A published place is not enough. Confirm **Enable Studio Access to API
+Services** is on in `Game Settings` → `Security`. If it is already on, sign out and
+back in to Studio to refresh the session token, then reopen the place. Re-publish
+after changing the setting if Studio asks you to.
+
+A useful check: run `game:GetService("StudioService"):GetUserId()` in the command
+bar. A valid id means Studio is signed in, so the problem is the API-access setting or
+the token, not the login. When DataStores fail, the dev harness never receives a
 loaded profile, so it stays in ProfileStore's retry loop instead of creating a
 creature.
 

@@ -51,11 +51,16 @@ reports `User is not authenticated` (HTTP 401) for DataStore reads and writes, s
 ProfileStore cannot create or reload a profile in this environment. That is an
 authentication / API-access problem, not a code failure. To finish the checkpoint:
 
-1. Sign in to Studio with the account that owns the dev place.
+1. Confirm Studio is signed in with the account that owns the dev place.
+   `StudioService:GetUserId()` returned `12108599522` in the session that hit the 401,
+   so the login itself is present.
 2. Open the dev place (the place published from this project).
 3. `Game Settings` → `Security` → enable **Enable Studio Access to API Services**.
-4. Press Play, wait for `[DevHarness] creature=...`, then Stop.
-5. Press Play again. The same creature id must appear, and `chronicle` must be one
+4. If that setting is already on, sign out and back in to Studio to refresh the
+   session token, then reopen the place. A stale token produces the same 401.
+5. Publish the place if the setting changed.
+6. Press Play, wait for `[DevHarness] creature=...`, then Stop.
+7. Press Play again. The same creature id must appear, and `chronicle` must be one
    higher.
 
 Do not mark Milestone 1 Done or start Milestone 2 until that rejoin passes.
