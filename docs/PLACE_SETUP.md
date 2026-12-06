@@ -41,6 +41,18 @@ instead of republishing for every change.
 **Never publish a test build to the live place.** The live place should only receive
 a build that passed its milestone checkpoint.
 
+### Current place IDs
+
+| Role | Universe | Place |
+| --- | --- | --- |
+| Dev | `10781926059` | `83620119236985` |
+| Live | not created yet | not created yet |
+
+The dev place was created on 2026-12-06 and is where the Milestone 1 checkpoint ran.
+An earlier draft place (`10781822187` / `92863695101825`) still exists and should be
+archived; it never had Studio API access enabled and still carries a stale
+`ServerScriptService.Server` folder from the Milestone 0 mapping.
+
 ## 4. Enable Studio API access
 
 For the dev place:

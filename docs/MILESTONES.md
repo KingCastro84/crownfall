@@ -66,14 +66,17 @@ Done. Evidence:
 2. A failed profile load logged nothing, so a DataStore auth failure looked like a
    hang. Every failed attempt now logs.
 
-### Open setup item: which place is the dev place
+### Dev place settled
 
 The checkpoint ran in universe `10781926059` / place `83620119236985`, not the
-originally documented dev place (`10781822187` / `92863695101825`). Saving the
+originally documented draft place (`10781822187` / `92863695101825`). Saving the
 recovered place file created a second place, and only the new one had **Enable Studio
-Access to API Services** on. The code is identical because Rojo syncs the same source
-into whichever place is open, so the checkpoint result stands, but the project should
-settle on one dev place before Milestone 2 and archive the other.
+Access to API Services** on.
+
+Decision: `10781926059` / `83620119236985` is the dev place. It is clean (no stale
+`ServerScriptService.Server`), has API access enabled, and passed the checkpoint.
+Rename it to `Crownfall Dev` and archive `92863695101825`. `docs/PLACE_SETUP.md`
+records both IDs.
 
 Milestone 0 was verified in a Studio playtest. Its commit is local only because this
 repository has no git remote configured.
