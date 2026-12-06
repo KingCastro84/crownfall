@@ -1,0 +1,41 @@
+# Locked decisions
+
+These were agreed before Milestone 0. They are architecture, not preferences.
+Changing one requires a deliberate decision, not an incidental edit.
+
+## Creature and story
+
+| Decision | Choice |
+| --- | --- |
+| Evolution model | Continuous growth. One scripted pet → beast evolution at Hunt 3. Later visual form upgrades ride level milestones. |
+| Scent Trail | Cut from R1. Hunter AI keeps a detection-range modifier hook so it can be added later without a rewrite. |
+| Orphaned Titans | Release 3, where the design doc places it. R1 King win grants the first-kingdom flag and a major Chronicle entry. |
+
+## Architecture
+
+| Decision | Choice |
+| --- | --- |
+| Instancing | R1 is single-player PvE. Each player gets a Sanctuary cloned at a unique offset in the shared server. Enemies are owned by and target one player. In the shared Wildlands, enemies are server-simulated and tagged to one player; other clients hide them locally. No reserved servers in R1. |
+| R2 instancing | Raids are the real instancing problem because two players must share space. Do not treat R1 instancing as the R2 design. |
+| Combat | Simple action combat: tap to attack, 2–3 ability buttons, optional soft lock-on, server-validated hit detection. Mobile-first. Not full skill-based melee. |
+| Beast control | R1: player fights beside an AI beast with attack-target and follow/stay commands. Direct piloting is reserved for Astral Link in Release 4. |
+| Save data | ProfileStore with session locking from day one. Data loss is the fastest way to kill trust; retrofitting is painful. |
+
+## Pacing
+
+| Decision | Choice |
+| --- | --- |
+| Meal count | 8–12 meals, with larger growth per meal and varying difficulty. |
+| First meal | Under one minute, with berries almost at the cavern door. |
+| Quit safety | Pet stage saves cleanly mid-progress and can be split across sessions with no penalty. |
+| Hunger offline | Paused while offline. "Nothing lost offline" wins over retention pressure. |
+| Hunt triggers | Growth milestones. Working target: Hunt 1 after ~3 meals, Hunt 2 after ~7, Hunt 3 at 100% growth. |
+
+## Tooling
+
+| Decision | Choice |
+| --- | --- |
+| Editor | Roblox Studio + Rojo |
+| Version control | git, one branch per milestone, merged only when the checkpoint passes |
+| Tests | Lune + a small in-repo harness for pure domain and service logic |
+| Dependencies | Vendored, version-pinned, documented. ProfileStore is the only runtime dependency in R1 so far. |

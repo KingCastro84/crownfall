@@ -1,0 +1,16 @@
+# Built place files. The source of truth is default.project.json + src/.
+/*.rbxl
+/*.rbxlx
+/*.rbxl.lock
+/*.rbxlx.lock
+
+# Rojo generated source map
+/sourcemap.json
+
+# Tooling
+/node_modules/
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db
