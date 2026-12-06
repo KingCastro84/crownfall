@@ -78,5 +78,6 @@ Decision: `10781926059` / `83620119236985` is the dev place. It is clean (no sta
 Rename it to `Crownfall Dev` and archive `92863695101825`. `docs/PLACE_SETUP.md`
 records both IDs.
 
-Milestone 0 was verified in a Studio playtest. Its commit is local only because this
-repository has no git remote configured.
+Milestone 0 was verified in a Studio playtest. History lives at
+`https://github.com/KingCastro84/crownfall.git`; `main` tracks `origin/main`, and each
+milestone branch is kept on the remote for the record.
