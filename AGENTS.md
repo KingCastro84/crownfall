@@ -72,3 +72,17 @@ Run from the repo root. `scripts/` adds Rokit's bin directory to `PATH` for you.
 2. `scripts/build.ps1` produces a place with no Rojo errors.
 3. The checkpoint in `docs/MILESTONES.md` is verified, or the exact remaining manual
    step is reported clearly.
+
+## Reporting
+
+After a milestone or any other significant stage, stop and post a report before
+moving on:
+
+- **What changed**: files added or modified, with the commit range.
+- **Why**: the rule or checkpoint each change serves.
+- **Evidence**: test count, build result, and what was actually observed in Studio.
+- **Unverified or open**: the exact remaining manual step, or `none`.
+- **Next**: what you propose to do, then wait for approval.
+
+Keep it short enough to read in one screen. Do not start the next milestone until
+the report has been read.
