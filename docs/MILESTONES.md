@@ -74,9 +74,9 @@ recovered place file created a second place, and only the new one had **Enable S
 Access to API Services** on.
 
 Decision: `10781926059` / `83620119236985` is the dev place. It is clean (no stale
-`ServerScriptService.Server`), has API access enabled, and passed the checkpoint.
-Rename it to `Crownfall Dev` and archive `92863695101825`. `docs/PLACE_SETUP.md`
-records both IDs.
+`ServerScriptService.Server`), has API access enabled, and passed the checkpoint. It is
+now named `Crownfall Dev` in both the universe and the place. Remaining housekeeping:
+archive `92863695101825`. `docs/PLACE_SETUP.md` records both IDs.
 
 Milestone 0 was verified in a Studio playtest. History lives at
 `https://github.com/KingCastro84/crownfall.git`; `main` tracks `origin/main`, and each

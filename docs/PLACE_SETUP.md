@@ -43,10 +43,10 @@ a build that passed its milestone checkpoint.
 
 ### Current place IDs
 
-| Role | Universe | Place |
-| --- | --- | --- |
-| Dev | `10781926059` | `83620119236985` |
-| Live | not created yet | not created yet |
+| Role | Universe | Place | Name |
+| --- | --- | --- | --- |
+| Dev | `10781926059` | `83620119236985` | `Crownfall Dev` |
+| Live | not created yet | not created yet | — |
 
 The dev place was created on 2026-12-06 and is where the Milestone 1 checkpoint ran.
 An earlier draft place (`10781822187` / `92863695101825`) still exists and should be
