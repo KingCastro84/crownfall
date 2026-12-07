@@ -50,6 +50,31 @@ Agreed before starting:
 - Commit before each large generation and save the place after a successful run. Never
   publish as part of a generation.
 
+### Settled design choices
+
+1. **`MapSpec` is pure data.** Positions are `{ x = 35, z = 20 }`, never `Vector2`,
+   so the spec loads in Lune. The generator converts to `Vector2`/`Vector3`.
+2. **Terrain covers the core map only** (X −300…1300, Z −1100…450). The Ambush corridor
+   and the Sanctuary slots carry their own parts; no second terrain region exists.
+3. **Ambush corridor is parts**, floor and walls, with floor plates overlapped at the
+   corners so no seam leaves a gap.
+4. **Sanctuary separation is measured from the boundary wall**, not the origin:
+   `slotOrigin + minLocalX − 1300 ≥ 2000`. Slot 0 is 3680, which clears it. The rule
+   exists for streaming separation, so the wall is the honest reference.
+5. **Nested zones are declared.** Ashfields keeps its rectangle and the Meadow circle
+   is a nested zone and an allowed overlap. `RoadStart` touching Nest Reach is declared
+   the same way, and the overlap check lists every allowed pair so anything undeclared
+   still fails.
+6. **Ashfields markers must fall outside the Meadow circle.** Without that check,
+   "minus the Meadow" is a comment rather than a rule.
+7. **Routes live in `MapSpec`.** The timing test walks the declared polylines with a
+   Humanoid at walk speed 16; `PathfindingService` is used only for reachability.
+   Pathfinding finds the shortest path and would cut corners, so it cannot time a route.
+   A slow walk is the signal that something obstructs the route.
+8. **Hills are authored domes**, 4 or 8 studs high with a radius of at least 100, kept
+   20 studs from every marker. Routes may cross a few of them, otherwise the terrain is
+   flat everywhere and the hills read as decoration.
+
 ## Milestone 1 status
 
 Done. Evidence:
